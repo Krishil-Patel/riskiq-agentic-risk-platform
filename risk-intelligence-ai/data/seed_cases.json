@@ -1,0 +1,123 @@
+{
+  "case_001": {
+    "case_id": "case_001",
+    "entity_id": "cust_8821",
+    "customer_first_name": "Jordan",
+    "customer_last_name": "Miller",
+    "customer_email": "jordan.miller@example.com",
+    "risk_tier": "Tier3",
+    "batch_execution_id": "batch_2025-06-18",
+    "case_status": "open",
+    "fraud_score": 0.91,
+    "anomaly_score": 0.78,
+    "shap_velocity_24h": 0.34,
+    "shap_new_device": 0.28,
+    "shap_amount_zscore": 0.19,
+    "shap_geo_distance_km": 0.12,
+    "shap_merchant_category_mismatch": null,
+    "baseline_txn_amount_daily_mean": 420.0,
+    "baseline_txn_amount_daily_std": 95.0,
+    "baseline_txn_count_daily_mean": 2.1,
+    "baseline_txn_count_daily_std": 0.8,
+    "peer_segment": "retail_mobile",
+    "peer_median_daily": 380.0,
+    "peer_p95_daily": 720.0,
+    "rule_hits": [
+      {
+        "rule_id": "R-0142",
+        "name": "velocity_24h",
+        "severity": "high",
+        "description": "More than 5 transactions in 24 hours"
+      },
+      {
+        "rule_id": "R-0089",
+        "name": "new_device_high_amount",
+        "severity": "medium",
+        "description": "High-value transaction from unseen device"
+      }
+    ],
+    "customer_history": [
+      {
+        "txn_id": "txn_100",
+        "amount": 120.0,
+        "channel": "mobile",
+        "device_id": "dev_known_01",
+        "ts": "2025-06-17T10:00:00Z"
+      },
+      {
+        "txn_id": "txn_101",
+        "amount": 85.5,
+        "channel": "mobile",
+        "device_id": "dev_known_01",
+        "ts": "2025-06-17T14:30:00Z"
+      },
+      {
+        "txn_id": "txn_102",
+        "amount": 9840.0,
+        "channel": "web",
+        "device_id": "dev_new_99",
+        "ts": "2025-06-18T09:15:00Z"
+      }
+    ],
+    "anomaly": {
+      "alert_id": "anom_441",
+      "feature": "txn_amount_daily",
+      "value": 9840.0,
+      "expected_range": [200.0, 800.0]
+    }
+  },
+  "case_002": {
+    "case_id": "case_002",
+    "entity_id": "cust_4410",
+    "customer_first_name": "Sam",
+    "customer_last_name": "Chen",
+    "customer_email": "sam.chen@example.com",
+    "risk_tier": "Tier2",
+    "batch_execution_id": "batch_2025-06-18",
+    "case_status": "open",
+    "fraud_score": 0.62,
+    "anomaly_score": 0.55,
+    "shap_velocity_24h": null,
+    "shap_new_device": null,
+    "shap_amount_zscore": 0.15,
+    "shap_geo_distance_km": 0.08,
+    "shap_merchant_category_mismatch": 0.22,
+    "baseline_txn_amount_daily_mean": 120.0,
+    "baseline_txn_amount_daily_std": 40.0,
+    "baseline_txn_count_daily_mean": null,
+    "baseline_txn_count_daily_std": null,
+    "peer_segment": "retail_web",
+    "peer_median_daily": 110.0,
+    "peer_p95_daily": 210.0,
+    "rule_hits": [
+      {
+        "rule_id": "R-0201",
+        "name": "unusual_merchant_category",
+        "severity": "medium",
+        "description": "Merchant category differs from customer profile"
+      }
+    ],
+    "customer_history": [
+      {
+        "txn_id": "txn_200",
+        "amount": 45.0,
+        "channel": "mobile",
+        "device_id": "dev_known_02",
+        "ts": "2025-06-17T08:00:00Z"
+      },
+      {
+        "txn_id": "txn_201",
+        "amount": 320.0,
+        "channel": "web",
+        "device_id": "dev_known_02",
+        "ts": "2025-06-18T11:00:00Z"
+      }
+    ],
+    "anomaly": {
+      "alert_id": "anom_220",
+      "feature": "txn_amount_daily",
+      "value": 320.0,
+      "expected_range": [50.0, 250.0]
+    }
+  }
+}

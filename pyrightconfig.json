@@ -1,0 +1,8 @@
+{
+  "include": ["risk-intelligence-ai/src", "risk-intelligence-ai/tests"],
+  "extraPaths": ["risk-intelligence-ai/src"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic"
+}

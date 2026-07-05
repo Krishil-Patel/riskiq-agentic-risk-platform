@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "risk-intelligence-ai"
+version = "0.1.0"
+description = "Fraud investigation agent with human-in-the-loop review"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=0.3",
+    "langchain-openai>=0.3",
+    "langgraph>=1.1.5",
+    "langgraph-checkpoint-sqlite>=2.0",
+    "deepagents>=0.6",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+batch-control = "risk_intelligence_ai.interfaces.cli.batch_control:main"
+feature-analysis = "risk_intelligence_ai.interfaces.cli.feature_analysis:main"
+model-validation = "risk_intelligence_ai.interfaces.cli.model_validation:main"
+fraud = "risk_intelligence_ai.interfaces.cli.fraud:main"
+anomaly = "risk_intelligence_ai.interfaces.cli.anomaly:main"
+workflow = "risk_intelligence_ai.interfaces.cli.workflow:main"
+customer = "risk_intelligence_ai.interfaces.cli.customer:main"
+forecast = "risk_intelligence_ai.interfaces.cli.forecast:main"
+reporting = "risk_intelligence_ai.interfaces.cli.reporting:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src"]
+venvPath = ".."
+venv = ".venv"
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "cognee_live: optional live Cognee smoke tests (require COGNEE_LIVE_TESTS=1)",
+]
+addopts = "-m 'not cognee_live'"

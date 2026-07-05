@@ -1,0 +1,74 @@
+{
+  "runs": [
+    {
+      "forecast_run_id": "forecast_run_daily_001",
+      "batch_execution_id": "batch_2025-06-18",
+      "horizon": "daily",
+      "metric": "txn_count",
+      "unit": "count",
+      "produced_at": "2025-06-18T06:00:00Z",
+      "status": "reconciled",
+      "forecast_points": [
+        { "period": "2025-06-16", "forecast_value": 11800 },
+        { "period": "2025-06-17", "forecast_value": 12000 },
+        { "period": "2025-06-18", "forecast_value": 12100 }
+      ],
+      "actuals": [
+        { "period": "2025-06-16", "actual_value": 11750, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-17T01:00:00Z" },
+        { "period": "2025-06-17", "actual_value": 11920, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-18T01:00:00Z" },
+        { "period": "2025-06-18", "actual_value": 12050, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-19T01:00:00Z" }
+      ],
+      "drivers": [
+        { "driver_id": "drv_seasonality", "driver_name": "mid_week_seasonality", "attributed_variance": -30, "attribution_pct": 0.35, "rank": 1 },
+        { "driver_id": "drv_mobile_channel", "driver_name": "mobile_channel_volume", "attributed_variance": 20, "attribution_pct": 0.25, "rank": 2 }
+      ]
+    },
+    {
+      "forecast_run_id": "forecast_run_daily_002",
+      "batch_execution_id": "batch_2025-06-18",
+      "horizon": "daily",
+      "metric": "txn_count",
+      "unit": "count",
+      "produced_at": "2025-06-18T06:00:00Z",
+      "status": "reconciled",
+      "forecast_points": [
+        { "period": "2025-06-16", "forecast_value": 11800 },
+        { "period": "2025-06-17", "forecast_value": 12100 },
+        { "period": "2025-06-18", "forecast_value": 12400 }
+      ],
+      "actuals": [
+        { "period": "2025-06-16", "actual_value": 11750, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-17T01:00:00Z" },
+        { "period": "2025-06-17", "actual_value": 11900, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-18T01:00:00Z" },
+        { "period": "2025-06-18", "actual_value": 9840, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-19T01:00:00Z" }
+      ],
+      "drivers": [
+        { "driver_id": "drv_web_channel", "driver_name": "web_channel_surge", "attributed_variance": -1800, "attribution_pct": 0.55, "rank": 1 },
+        { "driver_id": "drv_seasonality", "driver_name": "mid_week_seasonality", "attributed_variance": -400, "attribution_pct": 0.25, "rank": 2 },
+        { "driver_id": "drv_fraud_blocks", "driver_name": "fraud_block_volume", "attributed_variance": -360, "attribution_pct": 0.20, "rank": 3 }
+      ]
+    },
+    {
+      "forecast_run_id": "forecast_run_monthly_001",
+      "batch_execution_id": "batch_2025-06-18",
+      "horizon": "monthly",
+      "metric": "txn_count",
+      "unit": "count",
+      "produced_at": "2025-06-30T06:00:00Z",
+      "status": "reconciled",
+      "forecast_points": [
+        { "period": "2025-04", "forecast_value": 350000 },
+        { "period": "2025-05", "forecast_value": 365000 },
+        { "period": "2025-06", "forecast_value": 380000 }
+      ],
+      "actuals": [
+        { "period": "2025-04", "actual_value": 348500, "reconciliation_status": "reconciled", "reconciled_at": "2025-05-02T01:00:00Z" },
+        { "period": "2025-05", "actual_value": 361200, "reconciliation_status": "reconciled", "reconciled_at": "2025-06-02T01:00:00Z" },
+        { "period": "2025-06", "actual_value": 352800, "reconciliation_status": "reconciled", "reconciled_at": "2025-07-02T01:00:00Z" }
+      ],
+      "drivers": [
+        { "driver_id": "drv_seasonality", "driver_name": "summer_seasonality_dip", "attributed_variance": -22000, "attribution_pct": 0.62, "rank": 1 },
+        { "driver_id": "drv_promo", "driver_name": "promo_campaign_lift", "attributed_variance": 5200, "attribution_pct": 0.38, "rank": 2 }
+      ]
+    }
+  ]
+}

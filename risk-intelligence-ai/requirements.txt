@@ -1,0 +1,25 @@
+# Payment Agent v2 — unified project dependencies
+# Python 3.11–3.14
+
+# --- Risk Intelligence AI (runtime) ---
+langchain>=0.3
+langchain-openai>=0.3
+langgraph>=1.1.5
+langgraph-checkpoint-sqlite>=2.0
+deepagents>=0.6
+pydantic>=2.0
+python-dotenv>=1.0
+fastapi>=0.115
+uvicorn>=0.32
+
+# --- Cognee (memory / knowledge graph) ---
+cbor2==5.9.0  # pin: 6.x has no macOS x86_64 wheels without Rust
+cognee>=1.2.1
+
+# --- Dev / test ---
+pytest>=8.0
+pytest-asyncio>=0.24
+httpx>=0.27
+
+# --- Local app (editable install) ---
+-e ../risk-intelligence-ai
