@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+  import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, MessageSquare, Phone, Play, Smartphone } from 'lucide-react'
 import { toast } from 'sonner'

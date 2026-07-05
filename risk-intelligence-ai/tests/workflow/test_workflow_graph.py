@@ -26,6 +26,29 @@ def test_workflow_graph_runs_to_adjudication_interrupt(workflow_graph):
     assert snapshot.next == ("human_review",)
 
 
+def test_workflow_coordinator_retry_exhaustion_does_not_loop(workflow_graph, monkeypatch):
+    monkeypatch.setenv("MAX_RETRIES", "1")
+    thread_id = uuid.uuid4().hex
+    config = {"configurable": {"thread_id": thread_id}}
+
+    with patch(
+        "risk_intelligence_ai.contexts.case_workflow.graph.nodes.run_coordinator.run_coordinator_agent",
+        side_effect=RuntimeError("LLM unavailable"),
+    ):
+        result = workflow_graph.invoke(
+            WorkflowState(case_id="case_001", thread_id=thread_id),
+            config,
+        )
+
+    state = WorkflowState.model_validate(result)
+    assert state.retry_count == 2
+    assert state.use_fallback is True
+    assert state.output is not None
+
+    snapshot = workflow_graph.get_state(config)
+    assert snapshot.next == ("human_review",)
+
+
 def test_workflow_hil_resume_approve_persists(workflow_graph, tmp_db):
     thread_id = uuid.uuid4().hex
     config = {"configurable": {"thread_id": thread_id}}

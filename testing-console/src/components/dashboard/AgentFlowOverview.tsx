@@ -25,11 +25,13 @@ const ROW6 = ROW5 + NODE_H + ROW_GAP
 const TRACK_H = ROW6 + NODE_H + PAD_Y + 56
 const CASE_ROW2 = ROW5
 const CASE_ROW3 = ROW6
-const BATCH_INGEST_Y = ROW1 - 24
-const BATCH_EXEC_Y = ROW2 - 24
-const BATCH_CHECKS_Y = ROW3 - 24
+const BATCH_INGEST_Y = ROW1 + 20
+const BATCH_EXEC_Y = ROW2 + 20
+const BATCH_CHECKS_Y = ROW3 + 20
 const BATCH_FAILED_Y = ROW4 - 32
 const BATCH_AGENT_Y = ROW5 + 20
+const BATCH_PROCESS_BOX_Y = BATCH_INGEST_Y - 18
+const BATCH_PROCESS_BOX_H = BATCH_CHECKS_Y + NODE_H - BATCH_INGEST_Y + 36
 const FEATURE_ANALYSIS_Y = ROW5 + 16
 const MODEL_VALIDATION_Y = ROW6 + 10
 const CASE_ACTIVITY_Y = ROW1 + 102
@@ -41,8 +43,8 @@ const FEATURE_BUILD_Y = ROW1 + 34
 const FEATURE_PUBLICATION_Y = ROW2 + 34
 const FEATURE_REVIEW_Y = ROW3 + 34
 const COMM_COMPLETED_Y = ROW1 + 42
-const COMM_APPROVED_Y = ROW2 + 42
-const COMM_TEMPLATE_Y = ROW3 + 42
+const COMM_APPROVED_Y = ROW2 + 8
+const COMM_TEMPLATE_Y = ROW3 + 8
 const FORECAST_RUN_Y = ROW1 + 34
 const FORECAST_ACTUALS_Y = ROW2 + 34
 const FORECAST_CONTEXT_Y = ROW3 + 34
@@ -71,6 +73,14 @@ type LaneAnnotation = {
   label: string
 }
 
+type LaneGroupBox = {
+  x: number
+  y: number
+  width: number
+  height: number
+  label: string
+}
+
 type LaneSpec = {
   title: string
   viewBoxW: number
@@ -80,6 +90,7 @@ type LaneSpec = {
   nodes: LaneNode[]
   connectors: LaneConnector[]
   annotation?: LaneAnnotation
+  groupBox?: LaneGroupBox
 }
 
 const ARROW_MARKER = {
@@ -228,6 +239,45 @@ function Annotation({ x, y, width, height, label }: LaneAnnotation) {
   )
 }
 
+function GroupBox({ x, y, width, height, label }: LaneGroupBox) {
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={14}
+        fill="none"
+        stroke="var(--color-primary)"
+        strokeOpacity={0.85}
+        strokeWidth={1.4}
+        strokeDasharray="7 6"
+      />
+      <rect
+        x={x + 12}
+        y={y - 12}
+        width={112}
+        height={22}
+        rx={6}
+        fill="var(--color-card)"
+        stroke="var(--color-primary)"
+        strokeOpacity={0.85}
+        strokeWidth={1}
+      />
+      <text
+        x={x + 68}
+        y={y + 3}
+        textAnchor="middle"
+        fill="var(--color-primary)"
+        className="text-[10px] font-semibold uppercase tracking-[0.16em]"
+      >
+        {label}
+      </text>
+    </g>
+  )
+}
+
 function verticalPath(cx: number, fromY: number, toY: number) {
   return `M ${cx} ${fromY} L ${cx} ${toY}`
 }
@@ -262,6 +312,8 @@ function StageTrack({
         <FlowConnector key={`${markerId}-connector-${index}`} markerId={markerId} {...connector} />
       ))}
 
+      {spec.groupBox ? <GroupBox {...spec.groupBox} /> : null}
+
       {spec.annotation ? <Annotation {...spec.annotation} /> : null}
 
       {spec.nodes.map((node) => (
@@ -281,17 +333,22 @@ const laneSpecs: LaneSpec[] = [
     renderW: SINGLE_RENDER_W,
     bordered: true,
     offsetTop: 36,
+    groupBox: {
+      x: PAD_X - 4,
+      y: BATCH_PROCESS_BOX_Y,
+      width: NODE_W + 8,
+      height: BATCH_PROCESS_BOX_H,
+      label: 'Batch Process',
+    },
     connectors: [
       { d: verticalPath(singleCenter, BATCH_INGEST_Y + NODE_H, BATCH_EXEC_Y) },
       { d: verticalPath(singleCenter, BATCH_EXEC_Y + NODE_H, BATCH_CHECKS_Y) },
-      { d: verticalPath(singleCenter, BATCH_CHECKS_Y + NODE_H, BATCH_FAILED_Y) },
-      { d: verticalPath(singleCenter, BATCH_FAILED_Y + NODE_H, BATCH_AGENT_Y) },
+      { d: verticalPath(singleCenter, BATCH_PROCESS_BOX_Y + BATCH_PROCESS_BOX_H, BATCH_AGENT_Y) },
     ],
     nodes: [
       { cx: singleCenter, y: BATCH_INGEST_Y, label: 'Data Ingestion' },
-      { cx: singleCenter, y: BATCH_EXEC_Y, label: 'Batch Execution Created', kind: 'database' },
-      { cx: singleCenter, y: BATCH_CHECKS_Y, label: 'Curated + DQ Checks Run' },
-      { cx: singleCenter, y: BATCH_FAILED_Y, label: 'Failed Batch Detected' },
+      { cx: singleCenter, y: BATCH_EXEC_Y, label: 'Schema Validation + Standardization' },
+      { cx: singleCenter, y: BATCH_CHECKS_Y, label: 'Data Enrichment + Data Curation' },
       {
         cx: singleCenter,
         y: BATCH_AGENT_Y,
@@ -314,9 +371,9 @@ const laneSpecs: LaneSpec[] = [
       { d: verticalPath(singleCenter, FEATURE_ANALYSIS_Y + NODE_H, MODEL_VALIDATION_Y) },
     ],
     nodes: [
-      { cx: singleCenter, y: FEATURE_BUILD_Y, label: 'Batch Rerun / Feature Build' },
-      { cx: singleCenter, y: FEATURE_PUBLICATION_Y, label: 'Feature Publication', kind: 'database' },
-      { cx: singleCenter, y: FEATURE_REVIEW_Y, label: 'Drift + Baseline Review Prep' },
+      { cx: singleCenter, y: FEATURE_BUILD_Y, label: 'Feature Selection' },
+      { cx: singleCenter, y: FEATURE_PUBLICATION_Y, label: 'Feature Creation' },
+      { cx: singleCenter, y: FEATURE_REVIEW_Y, label: 'Feature Transformation' },
       {
         cx: singleCenter,
         y: FEATURE_ANALYSIS_Y,
@@ -356,9 +413,9 @@ const laneSpecs: LaneSpec[] = [
       { d: curvedPath(caseCenter, WORKFLOW_COORD_Y + NODE_H, CASE_RIGHT_X, CASE_PARALLEL_Y) },
     ],
     nodes: [
-      { cx: caseCenter, y: CASE_ACTIVITY_Y, label: 'Payment + Device Activity', textClassName: 'text-[20px] font-bold' },
-      { cx: caseCenter, y: CASE_SIGNAL_Y, label: 'Risk Signals / Evidence', kind: 'database', textClassName: 'text-[20px] font-bold' },
-      { cx: caseCenter, y: CASE_CREATED_Y, label: 'Fraud-Risk Case Created', textClassName: 'text-[20px] font-bold' },
+      { cx: caseCenter, y: CASE_ACTIVITY_Y, label: 'Batch ML Scoring', textClassName: 'text-[20px] font-bold' },
+      { cx: caseCenter, y: CASE_SIGNAL_Y, label: 'Threshold Evaluation', textClassName: 'text-[20px] font-bold' },
+      { cx: caseCenter, y: CASE_CREATED_Y, label: 'Case Creation', textClassName: 'text-[20px] font-bold' },
       {
         cx: caseCenter,
         y: WORKFLOW_COORD_Y,
@@ -396,14 +453,12 @@ const laneSpecs: LaneSpec[] = [
     bordered: true,
     offsetTop: 18,
     connectors: [
-      { d: verticalPath(singleCenter, COMM_COMPLETED_Y + NODE_H, COMM_APPROVED_Y), dashed: true },
       { d: verticalPath(singleCenter, COMM_APPROVED_Y + NODE_H, COMM_TEMPLATE_Y), dashed: true },
       { d: verticalPath(singleCenter, COMM_TEMPLATE_Y + NODE_H, ROW5), dashed: true },
     ],
     nodes: [
-      { cx: singleCenter, y: COMM_COMPLETED_Y, label: 'Investigation Completed' },
-      { cx: singleCenter, y: COMM_APPROVED_Y, label: 'Adjudication Approved' },
-      { cx: singleCenter, y: COMM_TEMPLATE_Y, label: 'Template + Policy Context', kind: 'database' },
+      { cx: singleCenter, y: COMM_APPROVED_Y, label: 'Human Review' },
+      { cx: singleCenter, y: COMM_TEMPLATE_Y, label: 'Policy Context' },
       {
         cx: singleCenter,
         y: ROW5,
@@ -427,9 +482,9 @@ const laneSpecs: LaneSpec[] = [
       { d: verticalPath(singleCenter, ROW5 + NODE_H, ROW6), dashed: true },
     ],
     nodes: [
-      { cx: singleCenter, y: FORECAST_RUN_Y, label: 'Forecast Run Produced' },
-      { cx: singleCenter, y: FORECAST_ACTUALS_Y, label: 'Actuals Landed' },
-      { cx: singleCenter, y: FORECAST_CONTEXT_Y, label: 'Forecast Run Context', kind: 'database' },
+      { cx: singleCenter, y: FORECAST_RUN_Y, label: 'Forecast Run' },
+      { cx: singleCenter, y: FORECAST_ACTUALS_Y, label: 'Actuals Review' },
+      { cx: singleCenter, y: FORECAST_CONTEXT_Y, label: 'Forecast Context' },
       {
         cx: singleCenter,
         y: ROW5,
@@ -486,6 +541,40 @@ export function AgentFlowOverview({ className }: { className?: string }) {
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col gap-2 pb-2 pt-0">
+        <div className="mb-4 rounded-[1.2rem] border border-border/80 bg-muted/16 px-5 py-5">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="relative top-[1.75rem] flex items-center gap-3">
+                <div className="rounded-[0.95rem] border px-4 py-3 text-sm font-semibold text-cyan-300" style={{ background: 'color-mix(in srgb, #22d3ee 10%, var(--color-card) 90%)', borderColor: '#22d3ee' }}>
+                  Batch Process
+                </div>
+                <div className="text-muted-foreground">→</div>
+                <div className="rounded-[0.95rem] border px-4 py-3 text-sm font-semibold text-emerald-300" style={{ background: 'color-mix(in srgb, #34d399 10%, var(--color-card) 90%)', borderColor: '#34d399' }}>
+                  Feature &amp; Model Lifecycle
+                </div>
+              </div>
+              <div className="text-muted-foreground">↗</div>
+              <div className="rounded-[0.95rem] border px-4 py-3 text-sm font-semibold text-agent-workflow" style={{ background: 'color-mix(in srgb, var(--color-agent-workflow) 12%, var(--color-card) 88%)', borderColor: 'var(--color-agent-workflow)' }}>
+                Case Investigation
+              </div>
+              <div className="text-muted-foreground">→</div>
+              <div className="rounded-[0.95rem] border px-4 py-3 text-sm font-semibold text-agent-comm" style={{ background: 'color-mix(in srgb, var(--color-agent-comm) 12%, var(--color-card) 88%)', borderColor: 'var(--color-agent-comm)' }}>
+                Customer Communication
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="h-px w-14 bg-transparent" />
+              <div className="h-px w-14 bg-transparent" />
+              <div className="h-px w-14 bg-transparent" />
+              <div className="relative right-6 text-muted-foreground">↘</div>
+              <div className="relative right-6 rounded-[0.95rem] border px-4 py-3 text-sm font-semibold text-agent-forecast" style={{ background: 'color-mix(in srgb, var(--color-agent-forecast) 12%, var(--color-card) 88%)', borderColor: 'var(--color-agent-forecast)' }}>
+                Forecast &amp; Reporting
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="relative">
           <div
             className="grid flex-1 gap-px rounded-[1.35rem] border border-border/80 bg-border/70"
@@ -513,10 +602,6 @@ export function AgentFlowOverview({ className }: { className?: string }) {
           <span className="inline-flex items-center gap-2">
             <span className="h-3.5 w-5 rounded-sm border" style={{ background: PROCESS_NODE_FILL, borderColor: PROCESS_NODE_STROKE }} />
             Process / use case
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="h-3.5 w-5 rounded-sm border" style={{ background: DATABASE_NODE_FILL, borderColor: DATABASE_NODE_STROKE }} />
-            Data store / system record
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="h-3.5 w-5 rounded-sm border" style={{ background: AGENT_NODE_FILL, borderColor: AGENT_NODE_STROKE }} />
